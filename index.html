@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Data Storyteller | Stats + Creative Visuals</title>
+  <!-- Plotly CDN -->
+  <script src="https://cdn.plot.ly/plotly-3.0.1.min.js" charset="utf-8"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f9f6f0;
+      color: #2c2823;
+      padding: 1.8rem 1.2rem;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .hero {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .hero h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #c45c2c, #e07a3a, #b9471e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .hero p {
+      color: #8b6b56;
+      margin-top: 0.4rem;
+      font-weight: 500;
+    }
+
+    /* cards */
+    .card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.05);
+      margin-bottom: 1.8rem;
+      overflow: hidden;
+      border: 1px solid #f0e4d8;
+    }
+
+    .card-inner {
+      padding: 1.5rem 1.8rem;
+    }
+
+    /* flex layouts */
+    .two-columns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+    }
+
+    .input-col {
+      flex: 2;
+      min-width: 240px;
+    }
+
+    .preset-col {
+      flex: 1.2;
+      min-width: 200px;
+      background: #fefaf5;
+      border-radius: 24px;
+      padding: 1rem 1.2rem;
+      border: 1px solid #f5e4d6;
+    }
+
+    label {
+      font-weight: 700;
+      color: #b94f26;
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.3px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 1rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      border: 1.5px solid #f0dbc9;
+      border-radius: 20px;
+      background: #ffffff;
+      resize: vertical;
+      transition: 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #dd7245;
+      box-shadow: 0 0 0 3px rgba(221, 114, 69, 0.15);
+    }
+
+    button {
+      background: #dd7245;
+      border: none;
+      padding: 0.65rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background: #bc5a33;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #dd7245;
+      color: #dd7245;
+    }
+
+    .btn-outline:hover {
+      background: #fff0e8;
+      transform: translateY(-1px);
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin: 1rem 0 0.8rem;
+    }
+
+    .preset-buttons button {
+      background: #f4e7de;
+      color: #9c4d2c;
+      box-shadow: none;
+      text-align: left;
+      padding: 0.6rem 1rem;
+    }
+
+    .preset-buttons button:hover {
+      background: #eedbcb;
+      transform: translateX(4px);
+    }
+
+    /* stats grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .stat-card {
+      background: #fefaf6;
+      border-radius: 20px;
+      padding: 0.9rem 0.5rem;
+      text-align: center;
+      border: 1px solid #f2e2d4;
+    }
+
+    .stat-label-sm {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #b27a5c;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #2d3e42;
+      line-height: 1.2;
+      margin-top: 0.2rem;
+    }
+
+    /* plots container FIXED: side by side with clear breakpoint */
+    .plots-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    .plot-item {
+      flex: 1;
+      min-width: 280px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 0.8rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+      border: 1px solid #f0e0d0;
+    }
+
+    .plot-title {
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      padding-left: 0.5rem;
+      color: #774e34;
+      font-size: 0.9rem;
+    }
+
+    hr {
+      margin: 1rem 0;
+      border: none;
+      border-top: 2px dotted #f0dfd0;
+    }
+
+    .error-badge {
+      background: #fff0ea;
+      padding: 0.6rem 1rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      color: #be5a38;
+      display: inline-block;
+      margin-top: 0.8rem;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #b69072;
+      margin-top: 1.2rem;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 1rem; }
+      .card-inner { padding: 1.2rem; }
+      .stat-number { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <h1>✨ Playground: Any Data → Stats + Visuals</h1>
+    <p>Histogram + Boxplot • Mean • Median • Std Dev • Quartiles</p>
+  </div>
+
+  <!-- data input card -->
+  <div class="card">
+    <div class="card-inner">
+      <div class="two-columns">
+        <div class="input-col">
+          <label>📝 Your numeric dataset (creative scores, streams, ratings...)</label>
+          <textarea id="dataTextarea" rows="4" placeholder="e.g., 88, 92, 76, 95, 45, 99, 82, 71, 67, 89, 93, 58, 77, 84, 91, 68"></textarea>
+          <div style="margin-top: 1rem; display: flex; gap: 0.8rem; flex-wrap: wrap;">
+            <button id="analyzeButton">📈 Generate Stats & Graphs</button>
+            <button id="clearButton" class="btn-outline">🗑️ Clear</button>
+          </div>
+          <div id="errorMessage" class="error-badge" style="display: none;"></div>
+        </div>
+        <div class="preset-col">
+          <label>🎨 Creative presets (click to load)</label>
+          <div class="preset-buttons">
+            <button id="presetIdea">💡 Innovation Sprint (0–100)</button>
+            <button id="presetStreams">🎧 Daily Streams (k)</button>
+            <button id="presetEngage">📸 Engagement / post</button>
+            <button id="presetMood">😊 Mood Score (1–10)</button>
+          </div>
+          <p style="font-size: 0.7rem; margin-top: 0.8rem; color:#b37a59;">⬆️ instant fun datasets</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- statistics card -->
+  <div class="card">
+    <div class="card-inner">
+      <h3 style="margin-bottom: 0.8rem; font-weight: 700;">📊 Summary Statistics</h3>
+      <div class="stats-grid" id="statsGrid">
+        <div class="stat-card"><div class="stat-label-sm">Count (n)</div><div class="stat-number" id="countVal">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Mean</div><div class="stat-number" id="meanVal">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Median</div><div class="stat-number" id="medianVal">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Std Dev</div><div class="stat-number" id="stdVal">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Min / Max</div><div class="stat-number" id="minmaxVal">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Q1 (25th)</div><div class="stat-number" id="q1Val">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">Q3 (75th)</div><div class="stat-number" id="q3Val">—</div></div>
+        <div class="stat-card"><div class="stat-label-sm">IQR</div><div class="stat-number" id="iqrVal">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRAPHICAL DISPLAYS (fixed layout) -->
+  <div class="card">
+    <div class="card-inner">
+      <h3 style="margin-bottom: 0.5rem; font-weight: 700;">🎨 Distribution Gallery</h3>
+      <div class="plots-wrapper">
+        <div class="plot-item">
+          <div class="plot-title">📊 Histogram (frequency)</div>
+          <div id="histogramDiv" style="height: 380px; width: 100%;"></div>
+        </div>
+        <div class="plot-item">
+          <div class="plot-title">📦 Boxplot + outliers</div>
+          <div id="boxplotDiv" style="height: 380px; width: 100%;"></div>
+        </div>
+      </div>
+      <hr>
+      <div style="font-size: 0.75rem; color:#a47152;"><span style="background:#f3e3d8; padding:2px 8px; border-radius:30px;">🔍 insight</span> Hover over plots • Boxplot shows median, quartiles & potential outliers</div>
+    </div>
+  </div>
+  <footer>✨ Any numeric dataset works: enter numbers separated by commas, spaces or line breaks.</footer>
+</div>
+
+<script>
+  // DOM elements
+  const textarea = document.getElementById('dataTextarea');
+  const analyzeBtn = document.getElementById('analyzeButton');
+  const clearBtn = document.getElementById('clearButton');
+  const errorDiv = document.getElementById('errorMessage');
+
+  // preset buttons
+  const presetIdea = document.getElementById('presetIdea');
+  const presetStreams = document.getElementById('presetStreams');
+  const presetEngage = document.getElementById('presetEngage');
+  const presetMood = document.getElementById('presetMood');
+
+  // stats spans
+  const countSpan = document.getElementById('countVal');
+  const meanSpan = document.getElementById('meanVal');
+  const medianSpan = document.getElementById('medianVal');
+  const stdSpan = document.getElementById('stdVal');
+  const minmaxSpan = document.getElementById('minmaxVal');
+  const q1Span = document.getElementById('q1Val');
+  const q3Span = document.getElementById('q3Val');
+  const iqrSpan = document.getElementById('iqrVal');
+
+  // ---------- helpers ----------
+  function parseNumbers(raw) {
+    const tokens = raw.split(/[ ,\n\t\r]+/);
+    const nums = [];
+    for (let t of tokens) {
+      t = t.trim();
+      if (t === "") continue;
+      const num = parseFloat(t);
+      if (!isNaN(num) && isFinite(num)) nums.push(num);
+    }
+    return nums;
+  }
+
+  // compute all stats (robust)
+  function computeDetailedStats(arr) {
+    if (arr.length === 0) return null;
+    const sorted = [...arr].sort((a, b) => a - b);
+    const n = sorted.length;
+    const sum = sorted.reduce((a, b) => a + b, 0);
+    const mean = sum / n;
+    // median
+    let median;
+    if (n % 2 === 0) median = (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+    else median = sorted[Math.floor(n / 2)];
+    // standard deviation (sample)
+    let stdDev = 0;
+    if (n === 1) stdDev = 0;
+    else {
+      const variance = sorted.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (n - 1);
+      stdDev = Math.sqrt(variance);
+    }
+    const minVal = sorted[0];
+    const maxVal = sorted[n - 1];
+    // quartiles
+    const lowerHalf = sorted.slice(0, Math.floor(n / 2));
+    const upperHalf = sorted.slice(Math.ceil(n / 2));
+    const medianOf = (half) => {
+      const len = half.length;
+      if (len === 0) return null;
+      if (len % 2 === 0) return (half[len / 2 - 1] + half[len / 2]) / 2;
+      else return half[Math.floor(len / 2)];
+    };
+    const q1 = medianOf(lowerHalf);
+    const q3 = medianOf(upperHalf);
+    const iqr = (q1 !== null && q3 !== null) ? q3 - q1 : null;
+    return { n, mean, median, stdDev, minVal, maxVal, q1, q3, iqr, sorted };
+  }
+
+  function formatNum(v, digits = 2) {
+    if (v === null || v === undefined) return '—';
+    return v.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function updateStatsUI(stats) {
+    if (!stats) {
+      countSpan.innerText = '0';
+      meanSpan.innerText = '—'; medianSpan.innerText = '—'; stdSpan.innerText = '—';
+      minmaxSpan.innerText = '—'; q1Span.innerText = '—'; q3Span.innerText = '—'; iqrSpan.innerText = '—';
+      return;
+    }
+    countSpan.innerText = stats.n;
+    meanSpan.innerText = formatNum(stats.mean);
+    medianSpan.innerText = formatNum(stats.median);
+    stdSpan.innerText = formatNum(stats.stdDev);
+    minmaxSpan.innerText = `${formatNum(stats.minVal, 1)} / ${formatNum(stats.maxVal, 1)}`;
+    q1Span.innerText = stats.q1 !== null ? formatNum(stats.q1) : '—';
+    q3Span.innerText = stats.q3 !== null ? formatNum(stats.q3) : '—';
+    iqrSpan.innerText = stats.iqr !== null ? formatNum(stats.iqr) : '—';
+  }
+
+  // Plotly rendering with FIXED layout that respects containers
+  function renderPlots(dataArray) {
+    if (!dataArray || dataArray.length === 0) {
+      const emptyLayout = {
+        title: { text: "No data yet", font: { size: 13 } },
+        xaxis: { visible: false },
+        yaxis: { visible: false },
+        annotations: [{ text: "Enter numbers above ↑", showarrow: false, xref: "paper", yref: "paper", x: 0.5, y: 0.5, font: { size: 12 } }],
+        plot_bgcolor: '#fefaf7'
+      };
+      Plotly.newPlot('histogramDiv', [{ x: [], type: 'histogram' }], emptyLayout, { displayModeBar: false, responsive: true });
+      Plotly.newPlot('boxplotDiv', [{ y: [], type: 'box' }], emptyLayout, { displayModeBar: false, responsive: true });
+      return;
+    }
+
+    // histogram with dynamic bins
+    const histTrace = {
+      x: dataArray,
+      type: 'histogram',
+      marker: { color: '#e27244', line: { color: '#faf1e6', width: 1 } },
+      opacity: 0.85,
+      nbinsx: Math.min(22, Math.max(8, Math.floor(Math.sqrt(dataArray.length) * 2))),
+      name: 'frequency'
+    };
+    const histLayout = {
+      title: { text: 'distribution shape', font: { size: 14, weight: 'normal' } },
+      xaxis: { title: { text: 'value' }, gridcolor: '#ede0d5', zerolinecolor: '#d9c2b0' },
+      yaxis: { title: { text: 'count' }, gridcolor: '#ede0d5' },
+      plot_bgcolor: '#fefaf7',
+      paper_bgcolor: 'white',
+      margin: { t: 40, l: 45, r: 20, b: 40 }
+    };
+
+    const boxTrace = {
+      y: dataArray,
+      type: 'box',
+      name: 'dataset',
+      boxmean: 'sd',
+      marker: { color: '#c95f36', outliercolor: '#b13d14', size: 5 },
+      line: { color: '#bc5a33', width: 2 },
+      fillcolor: '#fbe5d6',
+      opacity: 0.85
+    };
+    const boxLayout = {
+      title: { text: 'median, spread, outliers', font: { size: 14, weight: 'normal' } },
+      yaxis: { title: { text: 'value range' }, gridcolor: '#ede0d5' },
+      plot_bgcolor: '#fefaf7',
+      paper_bgcolor: 'white',
+      margin: { t: 40, l: 45, r: 20, b: 40 }
+    };
+    Plotly.newPlot('histogramDiv', [histTrace], histLayout, { responsive: true, displayModeBar: true });
+    Plotly.newPlot('boxplotDiv', [boxTrace], boxLayout, { responsive: true, displayModeBar: true });
+  }
+
+  // main analysis function
+  function analyzeAndDisplay() {
+    const raw = textarea.value;
+    const numbers = parseNumbers(raw);
+    if (numbers.length === 0) {
+      errorDiv.style.display = 'inline-block';
+      errorDiv.innerText = '⚠️ No valid numbers. Please add numeric values (e.g., 85, 92, 47)';
+      updateStatsUI(null);
+      renderPlots([]);
+      return;
+    }
+    errorDiv.style.display = 'none';
+    if (numbers.length === 1) {
+      errorDiv.style.display = 'inline-block';
+      errorDiv.innerText = 'ℹ️ Single value detected — standard deviation = 0, IQR not available. Add more data for deeper insights.';
+      setTimeout(() => { if (errorDiv.innerText.includes('Single')) errorDiv.style.display = 'none'; }, 3000);
+    } else if (numbers.length === 2) {
+      errorDiv.style.display = 'inline-block';
+      errorDiv.innerText = '📌 Only 2 points — quartiles are limited, but median and spread are shown.';
+      setTimeout(() => { if (errorDiv.innerText.includes('2 points')) errorDiv.style.display = 'none'; }, 2800);
+    }
+    const stats = computeDetailedStats(numbers);
+    updateStatsUI(stats);
+    renderPlots(numbers);
+  }
+
+  // preset datasets (creative & varied)
+  const ideaSprint = [94, 88, 76, 99, 62, 85, 91, 77, 83, 68, 72, 95, 89, 54, 98, 71, 84, 92, 79, 66, 87, 93, 78, 82, 96, 73, 69, 90, 86, 100];
+  const streamsData = [12.4, 8.7, 15.2, 22.1, 7.5, 18.3, 9.9, 14.2, 11.3, 20.5, 6.8, 17.4, 13.7, 19.2, 5.9, 21.8, 16.3, 10.4, 24.0, 9.1, 14.8, 18.9, 23.2, 7.2, 12.9, 15.8];
+  const engagementData = [245, 189, 432, 312, 178, 501, 267, 398, 344, 210, 476, 299, 415, 188, 522, 347, 290, 468, 333, 209, 387, 451, 278, 314, 502, 374];
+  const moodData = [7, 8, 6, 9, 7, 5, 8, 9, 6, 7, 8, 5, 9, 10, 6, 7, 8, 5, 9, 7, 8, 6, 9, 7, 8, 10, 5, 9, 8, 7];
+
+  function loadPreset(dataArray) {
+    textarea.value = dataArray.join(', ');
+    analyzeAndDisplay();
+  }
+
+  // event binding
+  analyzeBtn.addEventListener('click', analyzeAndDisplay);
+  clearBtn.addEventListener('click', () => {
+    textarea.value = '';
+    errorDiv.style.display = 'none';
+    updateStatsUI(null);
+    renderPlots([]);
+  });
+  presetIdea.addEventListener('click', () => loadPreset(ideaSprint));
+  presetStreams.addEventListener('click', () => loadPreset(streamsData));
+  presetEngage.addEventListener('click', () => loadPreset(engagementData));
+  presetMood.addEventListener('click', () => loadPreset(moodData));
+
+  // initial load with a nice creative dataset (Innovation sprint sample)
+  window.addEventListener('DOMContentLoaded', () => {
+    textarea.value = ideaSprint.slice(0, 24).join(', ');
+    analyzeAndDisplay();
+  });
+</script>
+</body>
+</html>
